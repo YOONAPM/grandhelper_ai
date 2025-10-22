@@ -1,0 +1,30 @@
+{
+  "name": "grandhelper-ai",
+  "version": "1.0.0",
+  "description": "시니어 AI 어시스턴트",
+  "type": "module",
+  "scripts": {
+    "start": "npx serve public -l 3000",
+    "dev": "npm run start",
+    "vercel-dev": "vercel dev",
+    "deploy": "vercel --prod"
+  },
+  "keywords": [
+    "senior",
+    "ai",
+    "kiosk",
+    "helper"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "@upstash/redis": "^1.25.0",
+    "bcrypt": "^5.1.1",
+    "dotenv": "^16.3.1",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "devDependencies": {
+    "serve": "^14.2.5"
+  }
+}
