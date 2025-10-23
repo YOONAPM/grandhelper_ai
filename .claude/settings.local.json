@@ -17,7 +17,9 @@
       "Bash(git commit -m \"backup before limit reset\")",
       "WebSearch",
       "Bash(node test-gemini.js:*)",
-      "Bash(git commit -m \"$(cat <<''EOF''\n모바일 최적화 및 UI 개선 완료\n\n- 색상 조정: 부드러운 블루 톤으로 변경 (#5B9BD5)\n- 모바일 최적화: 터치 타겟 44px, 해상도/압축률 조정\n- 텍스트 라인 브레이크 수정 (모바일 가독성 개선)\n- 반응형 디자인 개선 (480px 이하 화면 대응)\n- 성능 최적화: 모바일 카메라 해상도 1280x720, 압축률 70%\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nEOF\n)\")"
+      "Bash(git commit -m \"$(cat <<''EOF''\n모바일 최적화 및 UI 개선 완료\n\n- 색상 조정: 부드러운 블루 톤으로 변경 (#5B9BD5)\n- 모바일 최적화: 터치 타겟 44px, 해상도/압축률 조정\n- 텍스트 라인 브레이크 수정 (모바일 가독성 개선)\n- 반응형 디자인 개선 (480px 이하 화면 대응)\n- 성능 최적화: 모바일 카메라 해상도 1280x720, 압축률 70%\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nEOF\n)\")",
+      "Bash(git commit:*)",
+      "Bash(vercel inspect:*)"
     ],
     "deny": [],
     "ask": []

@@ -415,19 +415,32 @@ async function speak(text) {
             }
         });
 
-        // 한국어 음성 선택 (우선순위: Google > Microsoft > 기본)
+        // 한국어 음성 선택 (우선순위: 여성 음성 > Google > Microsoft > 기본)
         const koreanVoices = voices.filter(voice => voice.lang.startsWith('ko'));
         let selectedVoice = null;
 
-        // Google 한국어 음성 우선
-        selectedVoice = koreanVoices.find(v => v.name.includes('Google'));
+        // 1순위: 한국어 여성 음성 찾기 (플랫폼별 최적 음성)
+        selectedVoice = koreanVoices.find(v =>
+            v.name.includes('Female') ||
+            v.name.includes('여성') ||
+            v.name.includes('Yuna') ||          // iOS 한국어 여성
+            v.name.includes('Heami') ||         // Microsoft 한국어 여성
+            v.name.includes('Google 한국의') ||  // Google 한국어 여성
+            v.name.includes('female') ||        // Android 일반 여성
+            (v.lang.includes('ko') && v.name.toLowerCase().includes('f'))  // 여성 표시
+        );
 
-        // Google이 없으면 Microsoft
+        // 2순위: Google 한국어 음성
+        if (!selectedVoice) {
+            selectedVoice = koreanVoices.find(v => v.name.includes('Google'));
+        }
+
+        // 3순위: Microsoft 한국어 음성
         if (!selectedVoice) {
             selectedVoice = koreanVoices.find(v => v.name.includes('Microsoft'));
         }
 
-        // 그것도 없으면 첫 번째 한국어 음성
+        // 4순위: 첫 번째 한국어 음성
         if (!selectedVoice && koreanVoices.length > 0) {
             selectedVoice = koreanVoices[0];
         }
@@ -435,9 +448,9 @@ async function speak(text) {
         const utterance = new SpeechSynthesisUtterance(textWithoutEmoji);
         utterance.lang = 'ko-KR';
 
-        // 시니어 친화적 설정
-        utterance.rate = 0.85;  // 85% 속도 (천천히)
-        utterance.pitch = 1.0;  // 기본 음높이
+        // 시니어 친화적 설정 (친절한 여성 음성)
+        utterance.rate = 0.9;   // 90% 속도 (천천히, 너무 느리면 부자연스러움)
+        utterance.pitch = 1.2;  // 음높이 상승 (부드럽고 친절한 여성 느낌)
         utterance.volume = 1.0; // 최대 볼륨
 
         if (selectedVoice) {
