@@ -15,27 +15,42 @@ const guideSteps = document.getElementById('guideSteps');
 const readGuideBtn = document.getElementById('readGuideBtn');
 const voiceBtn = document.getElementById('voiceBtn');
 const voiceStatus = document.getElementById('voiceStatus');
+const homeBtn = document.getElementById('homeBtn');
+const progressSteps = document.getElementById('progressSteps');
 
 // ===== 1. 카메라 기능 =====
 startCameraBtn.addEventListener('click', async () => {
     try {
         status.textContent = '카메라를 시작하는 중...';
         
+        // 모바일 최적화: 화면 크기에 따라 카메라 해상도 조정
+        const isMobile = window.innerWidth <= 768;
+        const videoConstraints = isMobile ? {
+            facingMode: 'environment',
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+        } : {
+            facingMode: 'environment',
+            width: { ideal: 1920 },
+            height: { ideal: 1080 }
+        };
+
         stream = await navigator.mediaDevices.getUserMedia({
-            video: { 
-                facingMode: 'environment',
-                width: { ideal: 1920 },
-                height: { ideal: 1080 }
-            }
+            video: videoConstraints
         });
         
         videoPreview.srcObject = stream;
         videoPreview.style.display = 'block';
         capturedImage.style.display = 'none';
-        
+
         startCameraBtn.style.display = 'none';
         captureBtn.disabled = false;
         captureBtn.style.display = 'block';
+
+        // 홈 버튼 및 진행 단계 표시
+        homeBtn.style.display = 'block';
+        progressSteps.style.display = 'flex';
+        updateProgressStep(1);  // 1단계 활성화
 
         status.textContent = '키오스크 화면을 비춰주세요 📸';
         
@@ -51,25 +66,29 @@ captureBtn.addEventListener('click', () => {
     const canvas = document.createElement('canvas');
     canvas.width = videoPreview.videoWidth;
     canvas.height = videoPreview.videoHeight;
-    
+
     const ctx = canvas.getContext('2d');
     ctx.drawImage(videoPreview, 0, 0);
-    
-    capturedImageData = canvas.toDataURL('image/jpeg', 0.8);
-    
+
+    // 모바일 최적화: 이미지 압축률 조정
+    const isMobile = window.innerWidth <= 768;
+    const imageQuality = isMobile ? 0.7 : 0.8;
+    capturedImageData = canvas.toDataURL('image/jpeg', imageQuality);
+
     capturedImage.src = capturedImageData;
     capturedImage.style.display = 'block';
     videoPreview.style.display = 'none';
-    
+
     if (stream) {
         stream.getTracks().forEach(track => track.stop());
     }
-    
+
     captureBtn.style.display = 'none';
     retakeBtn.style.display = 'block';
-    
+
+    updateProgressStep(2);  // 2단계 활성화
     status.textContent = '사진 촬영 완료! ✅';
-    
+
     analyzeScreen();
 });
 
@@ -108,8 +127,15 @@ async function analyzeScreen() {
         });
 
         if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.error || `서버 에러: ${response.status}`);
+            let errorMessage = `서버 에러: ${response.status}`;
+            try {
+                const errorData = await response.json();
+                errorMessage = errorData.error || errorData.details || errorMessage;
+            } catch (e) {
+                // JSON 파싱 실패 시 기본 에러 메시지 사용
+                console.error('Error response parsing failed:', e);
+            }
+            throw new Error(errorMessage);
         }
 
         const data = await response.json();
@@ -158,12 +184,13 @@ async function analyzeScreen() {
 
 // ===== 5. 가이드 표시 =====
 function displayGuide(result) {
+    updateProgressStep(3);  // 3단계 활성화
     status.textContent = `분석 완료! (${result.screenType}) ✨`;
     guideBox.style.display = 'block';
 
     // API 응답 형식에 맞게 가이드 표시
     let guideHTML = `
-        <div class="guide-step" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 25px; border-radius: 15px; margin-bottom: 15px;">
+        <div class="guide-step" style="background: linear-gradient(135deg, #5B9BD5 0%, #4A7BA7 100%); color: white; padding: 25px; border-radius: 15px; margin-bottom: 15px; box-shadow: 0 4px 12px rgba(91, 155, 213, 0.3);">
             <div style="font-size: 24px; font-weight: bold; margin-bottom: 10px;">
                 📍 다음 단계
             </div>
@@ -731,7 +758,7 @@ function showScenarioSelection() {
     practiceModal.style.display = 'block';
 
     practiceStep.innerHTML = `
-        <h2 style="color: #667eea; font-size: 28px; margin-bottom: 30px;">어떤 키오스크를 연습하시겠어요?</h2>
+        <h2 style="color: #5B9BD5; font-size: 28px; margin-bottom: 30px;">어떤 키오스크를 연습하시겠어요?</h2>
 
         <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; max-width: 500px; margin: 0 auto;">
             <button onclick="startScenario('cafe')" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; border: none; border-radius: 15px; padding: 30px 20px; font-size: 20px; cursor: pointer; transition: transform 0.2s;">
@@ -858,3 +885,40 @@ window.speakPracticeGuide = function() {
     const guideText = scenario.guide.join('. ');
     speak(`${scenario.title}. ${guideText}`);
 };
+
+// ===== UX 개선: 진행 단계 업데이트 =====
+function updateProgressStep(step) {
+    const steps = document.querySelectorAll('.step');
+    steps.forEach((el, index) => {
+        if (index + 1 <= step) {
+            el.classList.add('active');
+        } else {
+            el.classList.remove('active');
+        }
+    });
+}
+
+// ===== UX 개선: 홈 버튼 기능 =====
+homeBtn.addEventListener('click', () => {
+    // 스트림 중지
+    if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+    }
+
+    // 초기화
+    videoPreview.style.display = 'none';
+    capturedImage.style.display = 'none';
+    startCameraBtn.style.display = 'block';
+    captureBtn.style.display = 'none';
+    retakeBtn.style.display = 'none';
+    guideBox.style.display = 'none';
+    loading.style.display = 'none';
+    homeBtn.style.display = 'none';
+    progressSteps.style.display = 'none';
+
+    capturedImageData = null;
+    status.textContent = '👇 아래 \'카메라 켜기\' 버튼을 눌러주세요';
+
+    speak('처음으로 돌아갑니다');
+});

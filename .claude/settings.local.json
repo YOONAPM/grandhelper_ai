@@ -14,7 +14,9 @@
       "Bash(git add:*)",
       "Bash(git pull:*)",
       "Bash(git push:*)",
-      "Bash(git commit -m \"backup before limit reset\")"
+      "Bash(git commit -m \"backup before limit reset\")",
+      "WebSearch",
+      "Bash(node test-gemini.js:*)"
     ],
     "deny": [],
     "ask": []

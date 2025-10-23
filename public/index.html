@@ -2,9 +2,12 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
     <meta name="description" content="그랜드헬퍼 - 시니어를 위한 스마트 키오스크 도우미. 카메라로 비추면 음성으로 알려드려요.">
     <meta name="keywords" content="그랜드헬퍼, 키오스크, 시니어, 어르신, AI 도우미, 음성 안내">
+    <meta name="theme-color" content="#5B9BD5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>그랜드헬퍼 - 시니어를 위한 스마트 키오스크 도우미</title>
     <link rel="stylesheet" href="/css/style.css">
     <style>
@@ -12,14 +15,21 @@
             margin: 0;
             padding: 0;
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #5B9BD5 0%, #4A7BA7 100%);
             min-height: 100vh;
         }
 
         .helper-container {
             max-width: 600px;
             margin: 0 auto;
-            padding: 20px;
+            padding: 15px;
+        }
+
+        /* 작은 화면에서 패딩 줄이기 */
+        @media (max-width: 480px) {
+            .helper-container {
+                padding: 10px;
+            }
         }
 
         .header {
@@ -51,6 +61,22 @@
             margin: 0 0 20px 0;
             opacity: 0.95;
             font-weight: 500;
+        }
+
+        /* 모바일: 타이틀 크기 조정 */
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 28px;
+            }
+            .header .subtitle-main {
+                font-size: 14px;
+            }
+            .feature-highlight strong {
+                font-size: 16px !important;
+            }
+            .feature-highlight p {
+                font-size: 14px !important;
+            }
         }
 
         .feature-highlight {
@@ -113,23 +139,38 @@
 
         .btn {
             flex: 1;
+            min-height: 60px;
             padding: 18px;
-            font-size: 20px;
+            font-size: 22px;
             font-weight: bold;
             border: none;
             border-radius: 15px;
             cursor: pointer;
             transition: all 0.3s;
+            margin-bottom: 8px;
+            /* 터치 타겟 최소 크기 보장 */
+            min-width: 44px;
+            touch-action: manipulation;
+        }
+
+        /* 모바일: 버튼 크기 최적화 */
+        @media (max-width: 480px) {
+            .btn {
+                min-height: 54px;
+                font-size: 18px;
+                padding: 14px;
+            }
         }
 
         .btn-primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #5B9BD5 0%, #4A7BA7 100%);
             color: white;
+            box-shadow: 0 4px 12px rgba(91, 155, 213, 0.3);
         }
 
         .btn-primary:hover {
             transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            box-shadow: 0 6px 20px rgba(91, 155, 213, 0.5);
         }
 
         .btn-secondary {
@@ -238,17 +279,162 @@
             0%, 100% { transform: scale(1); }
             50% { transform: scale(1.1); }
         }
+
+        /* 홈 버튼 */
+        .home-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            color: #5B9BD5;
+            border: 2px solid #5B9BD5;
+            border-radius: 50px;
+            padding: 12px 24px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+            z-index: 1000;
+            min-height: 44px;
+            min-width: 44px;
+        }
+
+        .home-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        /* 모바일: 홈 버튼 크기 조정 */
+        @media (max-width: 480px) {
+            .home-btn {
+                top: 10px;
+                right: 10px;
+                padding: 10px 18px;
+                font-size: 15px;
+            }
+        }
+
+        /* 진행 단계 표시 */
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+        }
+
+        .step {
+            flex: 1;
+            text-align: center;
+            color: white;
+            font-size: 14px;
+            font-weight: 500;
+            opacity: 0.5;
+            transition: all 0.3s;
+        }
+
+        .step.active {
+            opacity: 1;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .step-number {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            line-height: 30px;
+            margin-bottom: 5px;
+        }
+
+        .step.active .step-number {
+            background: white;
+            color: #5B9BD5;
+        }
+
+        /* 모바일: 진행 단계 작게 */
+        @media (max-width: 480px) {
+            .progress-steps {
+                padding: 10px;
+                margin-bottom: 15px;
+            }
+            .step {
+                font-size: 12px;
+            }
+            .step.active {
+                font-size: 13px;
+            }
+            .step-number {
+                width: 24px;
+                height: 24px;
+                line-height: 24px;
+                font-size: 12px;
+            }
+        }
+
+        /* 모바일: 상태 메시지 크기 */
+        @media (max-width: 480px) {
+            .status {
+                font-size: 16px;
+                padding: 12px;
+            }
+        }
+
+        /* 모바일: 모달 창 최적화 */
+        @media (max-width: 480px) {
+            #practiceModal > div {
+                margin: 20px auto !important;
+                padding: 20px !important;
+                width: calc(100% - 20px) !important;
+                max-width: none !important;
+            }
+        }
+
+        /* 모바일: 음성 버튼 크기 */
+        @media (max-width: 480px) {
+            .voice-btn {
+                width: 70px;
+                height: 70px;
+                font-size: 35px;
+            }
+            .voice-control p {
+                font-size: 14px;
+            }
+        }
     </style>
 </head>
 <body>
+    <!-- 홈 버튼 -->
+    <button class="home-btn" id="homeBtn" style="display: none;">🏠 처음으로</button>
+
     <div class="helper-container">
+        <!-- 진행 단계 -->
+        <div class="progress-steps" id="progressSteps" style="display: none;">
+            <div class="step active" data-step="1">
+                <div class="step-number">1</div>
+                <div>카메라</div>
+            </div>
+            <div class="step" data-step="2">
+                <div class="step-number">2</div>
+                <div>촬영</div>
+            </div>
+            <div class="step" data-step="3">
+                <div class="step-number">3</div>
+                <div>분석</div>
+            </div>
+        </div>
+
         <div class="header">
             <div class="title-card">
                 <h1>🤝 그랜드헬퍼</h1>
                 <p class="subtitle-main">시니어를 위한 스마트 키오스크 도우미</p>
 
                 <div class="feature-highlight">
-                    <strong>📱 카메라로 비추면, 🔊 음성으로 알려드려요</strong>
+                    <strong>📱 카메라로 비추면<br>🔊 음성으로 알려드려요</strong>
                     <p>손자가 옆에서 도와주듯 키오스크 사용을 쉽게!</p>
                 </div>
             </div>
@@ -260,7 +446,7 @@
 
 <!-- 키오스크 체험하기 섹션 -->
 <div class="practice-section" style="background: white; border-radius: 20px; padding: 30px; margin-bottom: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); text-align: center;">
-    <h2 style="color: #667eea; font-size: 24px; margin: 0 0 15px 0;">🎓 키오스크 체험하기</h2>
+    <h2 style="color: #5B9BD5; font-size: 24px; margin: 0 0 15px 0;">🎓 키오스크 체험하기</h2>
     <p style="color: #666; font-size: 18px; margin-bottom: 20px;">
         실제 키오스크 없이도 연습할 수 있어요!<br>
         가상 키오스크로 먼저 체험해보세요.
@@ -323,7 +509,7 @@
             <button id="closeModal" style="background: #ff4757; color: white; border: none; border-radius: 50%; width: 40px; height: 40px; font-size: 24px; cursor: pointer;">×</button>
         </div>
 
-        <h2 style="text-align: center; color: #667eea; margin-bottom: 30px;">가상 키오스크 체험</h2>
+        <h2 style="text-align: center; color: #5B9BD5; margin-bottom: 30px;">가상 키오스크 체험</h2>
 
         <div id="practiceStep" style="text-align: center;">
             <!-- 단계별 화면이 여기에 표시됩니다 -->
