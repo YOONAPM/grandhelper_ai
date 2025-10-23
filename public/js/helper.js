@@ -758,7 +758,7 @@ function showScenarioSelection() {
     practiceModal.style.display = 'block';
 
     practiceStep.innerHTML = `
-        <h2 style="color: #5B9BD5; font-size: 28px; margin-bottom: 30px;">어떤 키오스크를 연습하시겠어요?</h2>
+        <h2 style="color: #5B9BD5; font-size: 20px; margin-bottom: 15px;">어떤 키오스크를 연습하시겠어요?</h2>
 
         <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; max-width: 500px; margin: 0 auto;">
             <button onclick="startScenario('cafe')" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; border: none; border-radius: 15px; padding: 30px 20px; font-size: 20px; cursor: pointer; transition: transform 0.2s;">
