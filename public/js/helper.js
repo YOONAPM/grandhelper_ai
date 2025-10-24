@@ -447,19 +447,24 @@ async function speak(text) {
         // 최적 음성 선택 (플랫폼별 우선순위)
         let selectedVoice = null;
 
-        // 1순위: 고품질 여성 음성 (iOS Yuna 우선)
+        // 1순위: 고품질 여성 음성 (플랫폼별 최적화)
         const highQualityFemaleVoices = [
-            'Yuna', // iOS - 최우선!
-            'Google 한국의', // Chrome 데스크톱
-            'Heami', // Microsoft
-            'ko-KR-Wavenet', // Google Cloud
-            'ko-KR-Neural', // Google Neural
+            'Grandma',         // iOS 할머니 음성 - 따뜻하고 자연스러움!
+            'Sandy',           // iOS 여성
+            'Flo',             // iOS 여성
+            'Shelley',         // iOS 여성
+            '유나',            // iOS Yuna (한글)
+            'Yuna',            // iOS Yuna (영문)
+            'Google 한국의',   // Chrome 데스크톱
+            'Heami',           // Microsoft
+            'ko-KR-Wavenet',   // Google Cloud
+            'ko-KR-Neural',    // Google Neural
         ];
 
         for (const voiceName of highQualityFemaleVoices) {
             selectedVoice = koreanVoices.find(v => v.name.includes(voiceName));
             if (selectedVoice) {
-                console.log(`🎤 고품질 음성 선택: ${selectedVoice.name}`);
+                console.log(`🎤 고품질 여성 음성 선택: ${selectedVoice.name}`);
                 break;
             }
         }
@@ -488,8 +493,16 @@ async function speak(text) {
 
         // 4순위: 첫 번째 한국어 음성 (단, 남성 음성 제외)
         if (!selectedVoice && koreanVoices.length > 0) {
-            // 남성 음성 제외 (Rocko 등)
-            const maleVoices = ['Rocko', 'Male', '남성', 'man'];
+            // 남성 음성 제외 (완전 목록)
+            const maleVoices = [
+                'Rocko',
+                'Grandpa',     // 할아버지
+                'Eddy',        // 남성
+                'Reed',        // 남성
+                'Male',
+                '남성',
+                'man'
+            ];
             const nonMaleVoices = koreanVoices.filter(v =>
                 !maleVoices.some(male => v.name.includes(male))
             );
