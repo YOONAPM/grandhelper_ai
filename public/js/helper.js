@@ -160,7 +160,9 @@ async function analyzeScreen() {
         displayGuide(result);
 
     } catch (error) {
-        console.error('분석 에러:', error);
+        console.error('❌ 분석 에러 상세:', error);
+        console.error('에러 메시지:', error.message);
+        console.error('에러 스택:', error.stack);
         status.textContent = '❌ 분석 실패';
 
         // 사용자에게 친절한 에러 메시지
@@ -170,12 +172,19 @@ async function analyzeScreen() {
             errorMessage = '로그인이 필요합니다. 다시 로그인해주세요.';
         } else if (error.message.includes('429') || error.message.includes('rate limit')) {
             errorMessage = '잠시 후 다시 시도해주세요. (요청이 많습니다)';
-        } else if (error.message.includes('API')) {
+        } else if (error.message.includes('Unable to process input image')) {
+            errorMessage = '이미지 처리에 실패했습니다. 더 밝은 곳에서 다시 촬영해주세요.';
+            console.warn('💡 이미지 품질 문제 - 밝기나 해상도 확인 필요');
+        } else if (error.message.includes('API') || error.message.includes('fetch')) {
             errorMessage = 'AI 서비스에 연결할 수 없습니다. 인터넷 연결을 확인해주세요.';
+            console.warn('💡 네트워크 또는 API 키 문제');
         }
 
         alert(errorMessage);
         speak('죄송합니다. ' + errorMessage);
+
+        // 디버깅용 추가 정보
+        console.log('📸 이미지 크기:', capturedImageData ? Math.round(capturedImageData.length / 1024) + 'KB' : 'N/A');
 
     } finally {
         loading.style.display = 'none';
