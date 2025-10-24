@@ -406,16 +406,35 @@ async function speak(text) {
         // 이전 음성 중단
         speechSynthesis.cancel();
 
-        // 음성 목록 로드 대기
+        // 음성 목록 로드 대기 (iOS 호환성 개선)
         const voices = await new Promise((resolve) => {
             let voiceList = speechSynthesis.getVoices();
             if (voiceList.length > 0) {
+                console.log(`✅ 음성 목록 즉시 로드됨 (${voiceList.length}개)`);
                 resolve(voiceList);
             } else {
+                console.log('⏳ 음성 목록 로드 대기 중...');
                 speechSynthesis.onvoiceschanged = () => {
-                    resolve(speechSynthesis.getVoices());
+                    voiceList = speechSynthesis.getVoices();
+                    console.log(`✅ 음성 목록 로드됨 (${voiceList.length}개)`);
+                    resolve(voiceList);
                 };
+
+                // iOS용 타임아웃 (2초 후에도 로드 안 되면 빈 배열)
+                setTimeout(() => {
+                    if (voiceList.length === 0) {
+                        voiceList = speechSynthesis.getVoices();
+                        console.warn(`⚠️ 타임아웃: 음성 ${voiceList.length}개 강제 로드`);
+                        resolve(voiceList);
+                    }
+                }, 2000);
             }
+        });
+
+        // 디버깅: 모든 사용 가능한 음성 출력
+        console.log('📋 사용 가능한 모든 음성:');
+        voices.forEach((voice, index) => {
+            console.log(`  ${index + 1}. ${voice.name} (${voice.lang}) ${voice.default ? '[기본]' : ''}`);
         });
 
         // 한국어 음성만 필터링
@@ -423,13 +442,15 @@ async function speak(text) {
             voice.lang.startsWith('ko') || voice.lang.includes('KR')
         );
 
+        console.log(`🇰🇷 한국어 음성 ${koreanVoices.length}개 발견`);
+
         // 최적 음성 선택 (플랫폼별 우선순위)
         let selectedVoice = null;
 
-        // 1순위: 고품질 여성 음성
+        // 1순위: 고품질 여성 음성 (iOS Yuna 우선)
         const highQualityFemaleVoices = [
+            'Yuna', // iOS - 최우선!
             'Google 한국의', // Chrome 데스크톱
-            'Yuna', // iOS
             'Heami', // Microsoft
             'ko-KR-Wavenet', // Google Cloud
             'ko-KR-Neural', // Google Neural
@@ -471,10 +492,17 @@ async function speak(text) {
             console.log(`🎤 기본 음성 선택: ${selectedVoice.name}`);
         }
 
-        // 음성이 없으면 경고
+        // 음성이 없으면 경고하되, 계속 진행 (iOS는 기본 음성 사용)
         if (!selectedVoice) {
-            console.error('❌ 한국어 음성을 찾을 수 없습니다');
+            console.warn('⚠️ 한국어 음성을 찾을 수 없습니다. 기본 음성 사용');
             console.log('사용 가능한 음성:', voices.map(v => `${v.name} (${v.lang})`));
+
+            // iOS의 경우 기본 음성 강제 사용
+            const defaultVoice = voices.find(v => v.default);
+            if (defaultVoice) {
+                selectedVoice = defaultVoice;
+                console.log(`🎤 기본 음성 강제 사용: ${defaultVoice.name}`);
+            }
         }
 
         const utterance = new SpeechSynthesisUtterance(cleanedText);
@@ -482,11 +510,14 @@ async function speak(text) {
 
         // 시니어 친화적 설정 (자연스럽고 따뜻한 음성)
         utterance.rate = 0.95;  // 95% 속도 (조금 천천히, 자연스럽게)
-        utterance.pitch = 1.1;  // 약간 높은 톤 (친절하고 부드럽게)
+        utterance.pitch = 1.15; // 약간 더 높은 톤 (여성 음성 강조)
         utterance.volume = 1.0; // 최대 볼륨
 
         if (selectedVoice) {
             utterance.voice = selectedVoice;
+            console.log(`🔊 최종 선택된 음성: ${selectedVoice.name} (${selectedVoice.lang})`);
+        } else {
+            console.log('🔊 음성 미지정 (시스템 기본값 사용)');
         }
 
         // 음성 재생
