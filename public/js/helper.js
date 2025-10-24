@@ -449,16 +449,16 @@ async function speak(text) {
 
         // 1순위: 고품질 여성 음성 (플랫폼별 최적화)
         const highQualityFemaleVoices = [
-            'Grandma',         // iOS 할머니 음성 - 따뜻하고 자연스러움!
+            '유나',            // iOS Yuna (한글) - 최우선! 젊고 친절한 여성
+            'Yuna',            // iOS Yuna (영문)
             'Sandy',           // iOS 여성
             'Flo',             // iOS 여성
             'Shelley',         // iOS 여성
-            '유나',            // iOS Yuna (한글)
-            'Yuna',            // iOS Yuna (영문)
             'Google 한국의',   // Chrome 데스크톱
             'Heami',           // Microsoft
             'ko-KR-Wavenet',   // Google Cloud
             'ko-KR-Neural',    // Google Neural
+            'Grandma',         // iOS 할머니 (낮은 우선순위)
         ];
 
         for (const voiceName of highQualityFemaleVoices) {
