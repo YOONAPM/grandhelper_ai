@@ -41,14 +41,14 @@ export default async function handler(req, res) {
       input: { text },
       voice: {
         languageCode: 'ko-KR',
-        name: 'ko-KR-Wavenet-A',
+        name: 'ko-KR-Neural2-A',  // 최고 품질 Neural2 음성 (자연스러운 여성)
         ssmlGender: 'FEMALE'
       },
       audioConfig: {
         audioEncoding: 'MP3',
-        speakingRate: 0.85,  // 85% speed for senior-friendly playback
-        pitch: 0.0,
-        volumeGainDb: 0.0
+        speakingRate: 0.9,   // 90% 속도 (자연스럽고 편안한 속도)
+        pitch: 1.5,          // 부드럽고 따뜻한 여성 목소리 (너무 높지 않게)
+        volumeGainDb: 3.0    // 볼륨 증가 (시니어 친화)
       }
     });
 

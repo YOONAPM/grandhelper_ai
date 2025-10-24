@@ -393,17 +393,76 @@ function handleVoiceCommand(command) {
     }
 }
 
-// ===== 9. 음성 출력 헬퍼 함수 =====
+// ===== 9. 음성 출력 헬퍼 함수 (Google Cloud TTS) =====
 async function speak(text) {
     // 이모지 제거 (음성으로 읽지 않도록)
     const textWithoutEmoji = text.replace(/[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{1F700}-\u{1F77F}\u{1F780}-\u{1F7FF}\u{1F800}-\u{1F8FF}\u{1F900}-\u{1F9FF}\u{1FA00}-\u{1FA6F}\u{1FA70}-\u{1FAFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{1F1E6}-\u{1F1FF}\u{1F191}-\u{1F251}\u{1F004}\u{1F0CF}\u{1F170}-\u{1F171}\u{1F17E}-\u{1F17F}\u{1F18E}\u{3030}\u{2B50}\u{2B55}\u{2934}-\u{2935}\u{2B05}-\u{2B07}\u{2B1B}-\u{2B1C}\u{3297}\u{3299}\u{303D}\u{00A9}\u{00AE}\u{2122}\u{23F3}\u{24C2}\u{23E9}-\u{23EF}\u{25B6}\u{23F8}-\u{23FA}]/gu, '').trim();
 
-    // 브라우저 Web Speech API 사용 (시니어 친화적 설정)
+    // 숫자 발음 수정
+    const cleanedText = textWithoutEmoji.replace(/112/g, '일일이');
+
+    try {
+        // Google Cloud TTS API 호출 (최고 품질 Neural2 음성)
+        const response = await fetch('/api/text-to-speech', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ text: cleanedText })
+        });
+
+        if (!response.ok) {
+            throw new Error(`TTS API error: ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        // Base64 MP3를 Blob으로 변환
+        const audioBlob = base64ToBlob(data.audio, 'audio/mp3');
+        const audioUrl = URL.createObjectURL(audioBlob);
+
+        // Audio 객체로 재생
+        const audio = new Audio(audioUrl);
+
+        audio.onended = () => {
+            URL.revokeObjectURL(audioUrl); // 메모리 정리
+            console.log('✅ Google TTS 음성 안내 완료');
+        };
+
+        audio.onerror = (error) => {
+            console.error('❌ 오디오 재생 오류:', error);
+            // Fallback: Web Speech API 사용
+            fallbackToWebSpeech(cleanedText);
+        };
+
+        await audio.play();
+        console.log(`🔊 Google TTS (Neural2-A): ${cleanedText.substring(0, 50)}...`);
+
+    } catch (error) {
+        console.warn('⚠️ Google TTS API 실패, Web Speech API로 전환:', error.message);
+        // Fallback: Web Speech API 사용
+        fallbackToWebSpeech(cleanedText);
+    }
+}
+
+// Base64를 Blob으로 변환하는 헬퍼 함수
+function base64ToBlob(base64, mimeType) {
+    const byteCharacters = atob(base64);
+    const byteNumbers = new Array(byteCharacters.length);
+
+    for (let i = 0; i < byteCharacters.length; i++) {
+        byteNumbers[i] = byteCharacters.charCodeAt(i);
+    }
+
+    const byteArray = new Uint8Array(byteNumbers);
+    return new Blob([byteArray], { type: mimeType });
+}
+
+// Fallback: 브라우저 내장 Web Speech API 사용
+async function fallbackToWebSpeech(text) {
     if ('speechSynthesis' in window) {
-        // 이전 음성 중단
         speechSynthesis.cancel();
 
-        // 음성 목록 로드 대기
         const voices = await new Promise((resolve) => {
             let voiceList = speechSynthesis.getVoices();
             if (voiceList.length > 0) {
@@ -415,61 +474,44 @@ async function speak(text) {
             }
         });
 
-        // 한국어 음성 선택 (우선순위: 여성 음성 > Google > Microsoft > 기본)
         const koreanVoices = voices.filter(voice => voice.lang.startsWith('ko'));
         let selectedVoice = null;
 
-        // 1순위: 한국어 여성 음성 찾기 (플랫폼별 최적 음성)
+        // 여성 음성 우선 선택
         selectedVoice = koreanVoices.find(v =>
-            v.name.includes('Female') ||
-            v.name.includes('여성') ||
-            v.name.includes('Yuna') ||          // iOS 한국어 여성
-            v.name.includes('Heami') ||         // Microsoft 한국어 여성
-            v.name.includes('Google 한국의') ||  // Google 한국어 여성
-            v.name.includes('female') ||        // Android 일반 여성
-            (v.lang.includes('ko') && v.name.toLowerCase().includes('f'))  // 여성 표시
+            v.name.includes('Female') || v.name.includes('여성') ||
+            v.name.includes('Yuna') || v.name.includes('Heami') ||
+            v.name.includes('Google 한국의') || v.name.includes('female')
         );
 
-        // 2순위: Google 한국어 음성
         if (!selectedVoice) {
             selectedVoice = koreanVoices.find(v => v.name.includes('Google'));
         }
 
-        // 3순위: Microsoft 한국어 음성
-        if (!selectedVoice) {
-            selectedVoice = koreanVoices.find(v => v.name.includes('Microsoft'));
-        }
-
-        // 4순위: 첫 번째 한국어 음성
         if (!selectedVoice && koreanVoices.length > 0) {
             selectedVoice = koreanVoices[0];
         }
 
-        const utterance = new SpeechSynthesisUtterance(textWithoutEmoji);
+        const utterance = new SpeechSynthesisUtterance(text);
         utterance.lang = 'ko-KR';
-
-        // 시니어 친화적 설정 (친절한 여성 음성)
-        utterance.rate = 0.9;   // 90% 속도 (천천히, 너무 느리면 부자연스러움)
-        utterance.pitch = 1.2;  // 음높이 상승 (부드럽고 친절한 여성 느낌)
-        utterance.volume = 1.0; // 최대 볼륨
+        utterance.rate = 0.9;
+        utterance.pitch = 1.2;
+        utterance.volume = 1.0;
 
         if (selectedVoice) {
             utterance.voice = selectedVoice;
-            console.log(`🔊 음성: ${selectedVoice.name} | 텍스트: ${textWithoutEmoji.substring(0, 50)}...`);
         }
 
-        // 음성 재생
-        speechSynthesis.speak(utterance);
-
-        // 음성 재생 완료 로그
         utterance.onend = () => {
-            console.log('✅ 음성 안내 완료');
+            console.log('✅ Fallback Web Speech 안내 완료');
         };
 
         utterance.onerror = (event) => {
-            console.error('❌ 음성 재생 오류:', event.error);
+            console.error('❌ Fallback 음성 재생 오류:', event.error);
         };
 
+        speechSynthesis.speak(utterance);
+        console.log(`🔊 Fallback Web Speech: ${text.substring(0, 50)}...`);
     } else {
         console.error('❌ 이 브라우저는 음성 기능을 지원하지 않습니다');
         alert('음성 안내를 사용할 수 없습니다. 최신 브라우저를 사용해주세요.');
