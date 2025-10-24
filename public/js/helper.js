@@ -486,10 +486,21 @@ async function speak(text) {
             }
         }
 
-        // 4순위: 첫 번째 한국어 음성
+        // 4순위: 첫 번째 한국어 음성 (단, 남성 음성 제외)
         if (!selectedVoice && koreanVoices.length > 0) {
-            selectedVoice = koreanVoices[0];
-            console.log(`🎤 기본 음성 선택: ${selectedVoice.name}`);
+            // 남성 음성 제외 (Rocko 등)
+            const maleVoices = ['Rocko', 'Male', '남성', 'man'];
+            const nonMaleVoices = koreanVoices.filter(v =>
+                !maleVoices.some(male => v.name.includes(male))
+            );
+
+            if (nonMaleVoices.length > 0) {
+                selectedVoice = nonMaleVoices[0];
+                console.log(`🎤 첫 번째 비남성 음성 선택: ${selectedVoice.name}`);
+            } else {
+                selectedVoice = koreanVoices[0];
+                console.log(`🎤 기본 음성 선택 (남성 포함): ${selectedVoice.name}`);
+            }
         }
 
         // 음성이 없으면 경고하되, 계속 진행 (iOS는 기본 음성 사용)
@@ -510,7 +521,15 @@ async function speak(text) {
 
         // 시니어 친화적 설정 (자연스럽고 따뜻한 음성)
         utterance.rate = 0.95;  // 95% 속도 (조금 천천히, 자연스럽게)
-        utterance.pitch = 1.15; // 약간 더 높은 톤 (여성 음성 강조)
+
+        // 남성 음성(Rocko 등)을 여성처럼 들리게 pitch 조정
+        if (selectedVoice && selectedVoice.name.includes('Rocko')) {
+            utterance.pitch = 1.4; // Rocko는 더 높은 톤으로 (여성 느낌)
+            console.log('⚠️ Rocko 남성 음성 → pitch 1.4로 조정');
+        } else {
+            utterance.pitch = 1.15; // 일반 여성 음성
+        }
+
         utterance.volume = 1.0; // 최대 볼륨
 
         if (selectedVoice) {
